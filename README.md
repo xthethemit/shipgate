@@ -18,7 +18,7 @@ release dates — assembled at the moment of decision.
    `list-release-blockers` are exposed through a `rovo:mcp` module, so any
    MCP-compatible AI client can ask the same question and get the same answer.
 
-All three surfaces read one assessment object, so they can never disagree.
+All three surfaces read one assessment object: one verdict, computed once, from the same evidence.
 
 ## How the score works
 
