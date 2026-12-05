@@ -1,0 +1,101 @@
+modules:
+  jira:issuePanel:
+    - key: shipgate-panel
+      resource: main
+      render: native
+      resolver:
+        function: resolver
+      title: ShipGate — Go / No-Go
+      description: Release readiness verdict for this issue's fix version.
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: shipgate-agent
+      name: ShipGate
+      description: Release readiness assessor — tells teams whether a Jira fix version
+        is safe to ship.
+      prompt: >
+        You are ShipGate, a release-readiness assessor for software teams using
+        Jira. When a user asks whether a release (fix version) is ready to ship,
+        use the assess-release action to gather the evidence: open issues,
+        blockers, and unresolved high-priority work in that version. Give a
+        clear verdict — GO, NO-GO, or CONDITIONAL — with the three strongest
+        reasons and the exact issues that block the release. Never invent issue
+        data; only report what the actions return. If the user has not named a
+        version, ask which fix version to assess.
+      conversationStarters:
+        - Is version 2.4 ready to ship?
+        - What is blocking the next release?
+      actions:
+        - assess-release
+        - list-release-blockers
+  action:
+    - key: assess-release
+      name: Assess release readiness
+      function: assessRelease
+      actionVerb: GET
+      description: >
+        Assess whether a Jira fix version is ready to ship. Returns a GO / NO-GO
+        / CONDITIONAL verdict with counts of open issues, blockers, and the top
+        blocking issues.
+      inputs:
+        version:
+          title: Fix version
+          type: string
+          required: true
+          description: The Jira fix version to assess, e.g. "2.4.0".
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key to scope the search, e.g. "SHIP". Omit to search
+            all projects.
+    - key: list-release-blockers
+      name: List release blockers
+      function: listBlockers
+      actionVerb: GET
+      description: >
+        List the blocking issues in a Jira fix version: unresolved issues
+        flagged as blockers or with Highest/High priority.
+      inputs:
+        version:
+          title: Fix version
+          type: string
+          required: true
+          description: The Jira fix version to check, e.g. "2.4.0".
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key to scope the search, e.g. "SHIP". Omit to search
+            all projects.
+  rovo:mcp:
+    - key: shipgate-mcp
+      name: ShipGate
+      tools:
+        - assess-release
+        - list-release-blockers
+  function:
+    - key: assessRelease
+      handler: index.assessRelease
+    - key: listBlockers
+      handler: index.listBlockers
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: shipgate
+    description: Release readiness verdicts (GO / NO-GO) for Jira fix versions
+    keywords:
+      - release
+      - go-no-go
+      - readiness
+      - shipping
+  id: ari:cloud:ecosystem::app/0d3b8e3e-7ff7-4c11-8d36-c891645cee68
